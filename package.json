@@ -1,0 +1,21 @@
+{
+  "name": "beyza-robin-translate-bot",
+  "version": "1.0.0",
+  "description": "Telegram çeviri köprüsü botu — Türkçe ↔ Hollandaca",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "build": "tsc",
+    "build:start": "node dist/index.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.5.0",
+    "grammy": "^1.38.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0"
+  }
+}
