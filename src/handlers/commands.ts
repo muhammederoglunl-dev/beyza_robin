@@ -2,7 +2,7 @@ import type { Bot } from "grammy";
 import { getOrCreateUser, resetUser, users } from "../storage/store.js";
 import { mainKeyboard } from "../keyboards.js";
 
-const LANG_LABEL: Record<string, string> = { tr: "Türkçe", nl: "Hollandaca" };
+const LANG_LABEL: Record<string, string> = { tr: "Turkish", nl: "Dutch" };
 
 export function registerCommands(bot: Bot) {
   bot.command("start", async (ctx) => {
@@ -11,16 +11,16 @@ export function registerCommands(bot: Bot) {
 
     await ctx.reply(
       [
-        "👋 Merhaba! Bu bot Türkçe ↔ Hollandaca çeviri köprüsüdür.",
+        "👋 Welcome! This bot is a Turkish ↔ Dutch translation bridge.",
         "",
-        "Nasıl çalışır?",
-        "1. 🌐 Dil seç — hangi dilde yazacağını söyle",
-        "2. 🔑 Kod oluştur — bir eşleşme kodu al",
-        "3. Kodu karşı tarafa gönder",
-        "4. Karşı taraf 🤝 Kodla eşleş deyip kodu girsin",
-        "5. Artık birbirinize mesaj atabilirsiniz — bot otomatik çevirir!",
+        "How it works:",
+        "1. 🌐 Language — choose which language you write in",
+        "2. 🔑 Get code — generate a pairing code",
+        "3. Send the code to the other person",
+        "4. They tap 🤝 Enter code and type it in",
+        "5. Done! Every message is automatically translated.",
         "",
-        "⚠️ İki tarafın da önce bu botu başlatmış olması gerekiyor.",
+        "⚠️ Both people need to start this bot first.",
       ].join("\n"),
       { reply_markup: mainKeyboard() }
     );
@@ -29,13 +29,13 @@ export function registerCommands(bot: Bot) {
   bot.command("help", async (ctx) => {
     await ctx.reply(
       [
-        "📋 Komutlar:",
-        "/start — botu başlat",
-        "/status — mevcut durumunu gör",
-        "/reset — eşleşmeyi ve dil tercihini sıfırla",
-        "/help — bu mesajı tekrar gör",
+        "📋 Commands:",
+        "/start — start the bot",
+        "/status — view your current status",
+        "/reset — clear pairing and language preference",
+        "/help — show this message again",
         "",
-        "💬 Eşleştikten sonra ne yazarsan yaz, bot çevirip karşı tarafa gönderir.",
+        "💬 Once paired, just write — the bot translates and forwards automatically.",
       ].join("\n")
     );
   });
@@ -50,13 +50,13 @@ export function registerCommands(bot: Bot) {
       : "—";
 
     const lines = [
-      "📊 Durumun:",
-      `👤 Adın: ${user.firstName ?? user.username ?? "bilinmiyor"}`,
-      `🌐 Yazma dilin: ${user.sourceLang ? LANG_LABEL[user.sourceLang] : "seçilmedi"}`,
-      `🎯 Hedef dil: ${user.targetLang ? LANG_LABEL[user.targetLang] : "seçilmedi"}`,
-      `🤝 Eşleşilen kişi: ${partnerName}`,
-      `🔑 Kodun: ${user.myPairCode ?? "oluşturulmadı"}`,
-      `📞 Numara: ${user.phoneNumber ?? "paylaşılmadı"}`,
+      "📊 Your status:",
+      `👤 Name: ${user.firstName ?? user.username ?? "unknown"}`,
+      `🌐 Your language: ${user.sourceLang ? LANG_LABEL[user.sourceLang] : "not set"}`,
+      `🎯 Target language: ${user.targetLang ? LANG_LABEL[user.targetLang] : "not set"}`,
+      `🤝 Paired with: ${partnerName}`,
+      `🔑 Your code: ${user.myPairCode ?? "not generated"}`,
+      `📞 Phone: ${user.phoneNumber ?? "not shared"}`,
     ];
 
     await ctx.reply(lines.join("\n"), { reply_markup: mainKeyboard() });
@@ -66,7 +66,7 @@ export function registerCommands(bot: Bot) {
     if (!ctx.from) return;
     const user = getOrCreateUser(ctx.from.id, ctx.from.username, ctx.from.first_name);
     resetUser(user);
-    await ctx.reply("🔄 Sıfırlandı. Yeniden başlayabilirsin.", {
+    await ctx.reply("🔄 Reset done. You can start fresh.", {
       reply_markup: mainKeyboard(),
     });
   });

@@ -14,7 +14,7 @@ import {
 } from "../keyboards.js";
 import { translateText } from "../services/translate.js";
 
-const LANG_LABEL: Record<string, string> = { tr: "Türkçe", nl: "Hollandaca" };
+const LANG_LABEL: Record<string, string> = { tr: "Turkish", nl: "Dutch" };
 const FLAG: Record<string, string> = { tr: "🇹🇷", nl: "🇳🇱" };
 
 export function registerMessageHandlers(bot: Bot) {
@@ -27,27 +27,26 @@ export function registerMessageHandlers(bot: Bot) {
     user.sourceLang = src as "tr" | "nl";
     user.targetLang = tgt as "tr" | "nl";
 
-    await ctx.answerCallbackQuery({ text: "Dil tercihi kaydedildi ✅" });
+    await ctx.answerCallbackQuery({ text: "Language saved ✅" });
     await ctx.editMessageText(
-      `Kaydedildi: ${FLAG[src]} ${LANG_LABEL[src]} → ${FLAG[tgt]} ${LANG_LABEL[tgt]}\n\nŞimdi kod oluşturabilir veya kodla eşleşebilirsin.`
+      `Saved: ${FLAG[src]} ${LANG_LABEL[src]} → ${FLAG[tgt]} ${LANG_LABEL[tgt]}\n\nNow generate a code or enter a partner's code.`
     );
   });
 
   // ── "Dil seç" menü butonu ────────────────────────────────────────────────
-  bot.hears("🌐 Dil seç", async (ctx) => {
+  bot.hears("🌐 Language", async (ctx) => {
     if (!ctx.from) return;
     getOrCreateUser(ctx.from.id, ctx.from.username, ctx.from.first_name);
-    await ctx.reply("Hangi dilden hangi dile yazacaksın?", {
+    await ctx.reply("Which language do you write in?", {
       reply_markup: langKeyboard(),
     });
   });
 
   // ── "Kod oluştur" menü butonu ────────────────────────────────────────────
-  bot.hears("🔑 Kod oluştur", async (ctx) => {
+  bot.hears("🔑 Get code", async (ctx) => {
     if (!ctx.from) return;
     const user = getOrCreateUser(ctx.from.id, ctx.from.username, ctx.from.first_name);
 
-    // Önceki kodu temizle
     if (user.myPairCode) pairCodes.delete(user.myPairCode);
 
     const code = generatePairCode();
@@ -56,37 +55,36 @@ export function registerMessageHandlers(bot: Bot) {
 
     await ctx.reply(
       [
-        `🔑 Eşleşme kodun: <code>${code}</code>`,
+        `🔑 Your pairing code: <code>${code}</code>`,
         "",
-        "Bu kodu karşı tarafa gönder.",
-        "Karşı taraf 🤝 Kodla eşleş butonuna basıp bu kodu girsin.",
+        "Send this code to the other person.",
+        "They tap 🤝 Enter code and type it in.",
       ].join("\n"),
       { parse_mode: "HTML", reply_markup: mainKeyboard() }
     );
   });
 
   // ── "Kodla eşleş" menü butonu ───────────────────────────────────────────
-  bot.hears("🤝 Kodla eşleş", async (ctx) => {
+  bot.hears("🤝 Enter code", async (ctx) => {
     if (!ctx.from) return;
     const user = getOrCreateUser(ctx.from.id, ctx.from.username, ctx.from.first_name);
     waitingForCode.add(user.userId);
-    await ctx.reply("4 haneli eşleşme kodunu gönder:", {
+    await ctx.reply("Send the 4-digit pairing code:", {
       reply_markup: { remove_keyboard: true },
     });
   });
 
   // ── "Numara paylaş" menü butonu ─────────────────────────────────────────
-  bot.hears("📞 Numara paylaş", async (ctx) => {
+  bot.hears("📞 Share number", async (ctx) => {
     if (!ctx.from) return;
     getOrCreateUser(ctx.from.id, ctx.from.username, ctx.from.first_name);
-    await ctx.reply("Telefon numaranı paylaşmak istersen:", {
+    await ctx.reply("Share your phone number if you'd like:", {
       reply_markup: contactKeyboard(),
     });
   });
 
   // ── "Durum" menü butonu ──────────────────────────────────────────────────
-  bot.hears("📊 Durum", async (ctx) => {
-    // /status komutunu yeniden kullanmak yerine context üzerinden doğrudan çağırıyoruz
+  bot.hears("📊 Status", async (ctx) => {
     await ctx.reply("/status", { reply_markup: mainKeyboard() });
   });
 
@@ -95,7 +93,7 @@ export function registerMessageHandlers(bot: Bot) {
     if (!ctx.from) return;
     const user = getOrCreateUser(ctx.from.id, ctx.from.username, ctx.from.first_name);
     user.phoneNumber = ctx.message.contact.phone_number;
-    await ctx.reply("📞 Telefon numarası kaydedildi.", { reply_markup: mainKeyboard() });
+    await ctx.reply("📞 Phone number saved.", { reply_markup: mainKeyboard() });
   });
 
   // ── Metin mesajları ──────────────────────────────────────────────────────
@@ -114,14 +112,14 @@ export function registerMessageHandlers(bot: Bot) {
       const ownerId = pairCodes.get(text);
 
       if (!ownerId) {
-        await ctx.reply("❌ Bu kod bulunamadı. Kodu doğru girdiğinden emin ol.", {
+        await ctx.reply("❌ Code not found. Make sure you entered it correctly.", {
           reply_markup: mainKeyboard(),
         });
         return;
       }
 
       if (ownerId === user.userId) {
-        await ctx.reply("❌ Kendi kodunla eşleşemezsin.", {
+        await ctx.reply("❌ You can't pair with your own code.", {
           reply_markup: mainKeyboard(),
         });
         return;
@@ -130,7 +128,7 @@ export function registerMessageHandlers(bot: Bot) {
       const owner = users.get(ownerId);
       if (!owner) {
         await ctx.reply(
-          "❌ Kod sahibi bulunamadı. Karşı tarafın önce botu başlatmış olması gerekiyor.",
+          "❌ Code owner not found. The other person needs to start the bot first.",
           { reply_markup: mainKeyboard() }
         );
         return;
@@ -153,17 +151,14 @@ export function registerMessageHandlers(bot: Bot) {
       pairCodes.delete(text);
       owner.myPairCode = undefined;
 
-      const userName = user.firstName ?? user.username ?? String(user.userId);
-      const ownerName = owner.firstName ?? owner.username ?? String(owner.userId);
-
       await ctx.reply(
-        `✅ Eşleşme tamamlandı! ${ownerName} ile bağlantı kuruldu.\n\nArtık mesaj yazabilirsin — bot otomatik çevirecek.`,
+        "✅ Paired! You're now connected.\n\nJust write a message — the bot will translate and forward it automatically.",
         { reply_markup: mainKeyboard() }
       );
 
       await bot.api.sendMessage(
         owner.userId,
-        `✅ ${userName} seninle eşleşti!\n\nArtık mesaj yazabilirsin — bot otomatik çevirecek.`
+        "✅ Someone paired with you!\n\nJust write a message — the bot will translate and forward it automatically."
       );
       return;
     }
@@ -171,7 +166,7 @@ export function registerMessageHandlers(bot: Bot) {
     // ── Normal mesaj: çevir ve ilet ─────────────────────────────────────
     if (!user.partnerUserId) {
       await ctx.reply(
-        "⚠️ Henüz kimseyle eşleşmedin.\n\n🔑 Kod oluştur → kodu karşı tarafa gönder → karşı taraf 🤝 Kodla eşleş desin.",
+        "⚠️ You're not paired yet.\n\n🔑 Get code → send it to the other person → they tap 🤝 Enter code.",
         { reply_markup: mainKeyboard() }
       );
       return;
@@ -179,7 +174,7 @@ export function registerMessageHandlers(bot: Bot) {
 
     if (!user.sourceLang || !user.targetLang) {
       await ctx.reply(
-        "⚠️ Dil seçmedin. 🌐 Dil seç butonuna bas ve dilini belirle.",
+        "⚠️ No language selected. Tap 🌐 Language and choose your language.",
         { reply_markup: mainKeyboard() }
       );
       return;
@@ -188,7 +183,7 @@ export function registerMessageHandlers(bot: Bot) {
     const partner = users.get(user.partnerUserId);
     if (!partner) {
       await ctx.reply(
-        "⚠️ Eşleştiğin kişi bulunamadı. /reset ile sıfırlayıp tekrar eşleşebilirsin.",
+        "⚠️ Your partner was not found. Use /reset and pair again.",
         { reply_markup: mainKeyboard() }
       );
       return;
@@ -197,26 +192,20 @@ export function registerMessageHandlers(bot: Bot) {
     try {
       const translated = await translateText(text, user.sourceLang, user.targetLang);
 
-      const senderName = user.firstName ?? user.username ?? String(user.userId);
-
-      // Karşı tarafa çevirilen mesajı gönder
       await bot.api.sendMessage(
         partner.userId,
         [
-          `💬 <b>${senderName}</b>`,
-          "",
           translated,
           "",
-          `<i>Orijinal (${FLAG[user.sourceLang]} ${LANG_LABEL[user.sourceLang]}): ${text}</i>`,
+          `<i>${FLAG[user.sourceLang]} ${text}</i>`,
         ].join("\n"),
         { parse_mode: "HTML" }
       );
 
-      // Gönderene onay
-      await ctx.reply("✅ Gönderildi.", { reply_markup: mainKeyboard() });
+      await ctx.reply("✅ Sent.", { reply_markup: mainKeyboard() });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      await ctx.reply(`❌ Çeviri hatası: ${msg}`, { reply_markup: mainKeyboard() });
+      await ctx.reply(`❌ Translation error: ${msg}`, { reply_markup: mainKeyboard() });
     }
   });
 }

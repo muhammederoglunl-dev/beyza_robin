@@ -2,32 +2,32 @@ import { InlineKeyboard, Keyboard } from "grammy";
 
 export function mainKeyboard() {
   return new Keyboard()
-    .text("🌐 Dil seç").text("🔑 Kod oluştur")
+    .text("🌐 Language").text("🔑 Get code")
     .row()
-    .text("🤝 Kodla eşleş").text("📞 Numara paylaş")
+    .text("🤝 Enter code").text("📞 Share number")
     .row()
-    .text("📊 Durum")
+    .text("📊 Status")
     .resized();
 }
 
 export function langKeyboard() {
   return new InlineKeyboard()
-    .text("🇹🇷 Türkçe yazıyorum → 🇳🇱 Hollandacaya çevir", "lang:tr:nl")
+    .text("🇹🇷 I write Turkish → 🇳🇱 translate to Dutch", "lang:tr:nl")
     .row()
-    .text("🇳🇱 Hollandaca yazıyorum → 🇹🇷 Türkçeye çevir", "lang:nl:tr");
+    .text("🇳🇱 I write Dutch → 🇹🇷 translate to Turkish", "lang:nl:tr");
 }
 
 export function contactKeyboard() {
   return new Keyboard()
-    .requestContact("📞 Telefon numaramı paylaş")
+    .requestContact("📞 Share my phone number")
     .resized()
     .oneTime();
 }
 
 export const MENU_TEXTS = new Set([
-  "🌐 Dil seç",
-  "🔑 Kod oluştur",
-  "🤝 Kodla eşleş",
-  "📞 Numara paylaş",
-  "📊 Durum",
+  "🌐 Language",
+  "🔑 Get code",
+  "🤝 Enter code",
+  "📞 Share number",
+  "📊 Status",
 ]);
